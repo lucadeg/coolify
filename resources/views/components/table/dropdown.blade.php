@@ -6,13 +6,16 @@
 
 <div class="relative" x-data="{
     open: false,
-    panelStyle: 'display: none;',
+    panelStyle: 'position: fixed; min-width: 0; visibility: hidden;',
     toggle() {
-        this.open = !this.open;
-
         if (this.open) {
-            this.$nextTick(() => this.updatePosition());
+            this.open = false;
+            return;
         }
+
+        this.panelStyle = 'position: fixed; min-width: 0; visibility: hidden;';
+        this.open = true;
+        this.$nextTick(() => this.updatePosition());
     },
     updatePosition() {
         const trigger = this.$refs.trigger.getBoundingClientRect();
@@ -24,7 +27,7 @@
             ? trigger.bottom + 4
             : Math.max(viewportPadding, trigger.top - panel.height - 4);
 
-        this.panelStyle = `position: fixed; left: ${left}px; top: ${top}px;`;
+        this.panelStyle = `position: fixed; left: ${left}px; top: ${top}px; min-width: 0;`;
     }
 }" @click.outside="open = false" @keydown.escape.window="open = false"
     x-on:resize.window="if (open) updatePosition()" x-on:scroll.window="if (open) updatePosition()">
@@ -33,7 +36,13 @@
     </div>
 
     <div x-ref="panel" x-show="open" x-cloak :style="panelStyle"
-        class="listbox-panel fixed! top-auto! right-auto! bottom-auto! z-[90]! mt-0! {{ $panelClass }}" role="{{ $role }}"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.98]"
+        class="listbox-panel origin-top fixed! right-auto! bottom-auto! z-[90]! mt-0! {{ $panelClass }}" role="{{ $role }}"
         @if ($multiselectable) aria-multiselectable="true" @endif>
         {{ $slot }}
     </div>
